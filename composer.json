@@ -1,0 +1,13 @@
+{
+    "name": "webmonks/india-toolkit",
+    "description": "Framework-free PHP helpers for Indian business apps: GSTIN validation with checksum, GST split, amount in words (lakh/crore), INR formatting and financial years.",
+    "keywords": ["india", "gst", "gstin", "pan", "inr", "amount-in-words", "lakh", "crore", "financial-year"],
+    "type": "library",
+    "license": "MIT",
+    "authors": [{ "name": "Darshan Baraiya", "homepage": "https://github.com/damku999" }],
+    "require": { "php": "^7.4|^8.0" },
+    "require-dev": { "phpunit/phpunit": "^9.5|^10.0|^11.0|^12.0" },
+    "autoload": { "psr-4": { "Webmonks\\IndiaToolkit\\": "src/" } },
+    "autoload-dev": { "psr-4": { "Webmonks\\IndiaToolkit\\Tests\\": "tests/" } },
+    "scripts": { "test": "phpunit tests" }
+}
