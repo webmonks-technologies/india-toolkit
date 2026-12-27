@@ -60,7 +60,7 @@ footer{color:var(--soft);padding-block:3rem}
 <a class=brand href="https://webmonks.in"><img src="webmonks-technologies.png" alt="WebMonks Technologies"></a>
 <h1>India Toolkit</h1>
 <p>GSTIN checks, GST splits, rupee amounts in words and financial years for PHP.</p>
-<nav aria-label="Links"></nav>
+<nav aria-label="Links"><a href="https://github.com/webmonks-technologies/india-toolkit">GitHub</a></nav>
 </header>
 <main>
 <div class="pick">
@@ -76,8 +76,8 @@ Gst::calculate(1000, 18, &#039;24&#039;, &#039;27&#039;); // cgst 0, sgst 0, igs
 Rupees::format(&#039;1234567.5&#039;);  // &quot;12,34,567.50&quot;</code></pre></div></details><details><summary>Financial year</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>FinancialYear::forDate($date)-&gt;label();   // &quot;2025-26&quot;
 FinancialYear::parse(&#039;2025-26&#039;)-&gt;start(); // 2025-04-01</code></pre></div></details></section>
 <section><h2>Good to know</h2><ul class=notes><li><code>Gstin</code> covers regular taxpayers. UIN, TDS and TCS numbers use other layouts and return <code>false</code>.</li><li>A valid check character does not prove that the registration exists or is active.</li></ul></section>
-<section class=about><h2>Built by WebMonks Technologies</h2><p>We have built web apps, mobile apps and SaaS products since 2012, from Ahmedabad, India. Need help with a Laravel project?</p><p><a class=cta href="https://webmonks.in">Visit webmonks.in</a> <a href="mailto:info@webmonks.in">info@webmonks.in</a></p><p>Our other Laravel packages: <a href="https://github.com/damku999/LaraLogViewer">Laravel Log Viewer</a>, <a href="https://github.com/damku999/excptionemail">Exception Email</a>, <a href="https://github.com/damku999/exception-notifier">Exception Notifier</a>, <a href="https://github.com/damku999/laravelodoo">Laravel Odoo</a>, <a href="https://github.com/damku999/support">Webmonks Support</a>, <a href="https://github.com/webmonks-technologies/laravel-2fa">Laravel 2FA</a>, <a href="https://github.com/damku999/laravel-api-modules">Laravel API Modules</a>.</p></section>
-<footer><p>Package PHP requirement: <code>^7.4|^8.0</code>. It does not depend on Laravel. The same tests pass on PHP 7.4, 8.0, 8.1, 8.2, 8.4 and 8.5.</p></footer>
+<section class=about><h2>Built by WebMonks Technologies</h2><p>We have built web apps, mobile apps and SaaS products since 2012, from Ahmedabad, India. Need help with a Laravel project?</p><p><a class=cta href="https://webmonks.in">Visit webmonks.in</a> <a href="mailto:info@webmonks.in">info@webmonks.in</a></p><p>Our other Laravel packages: <a href="https://github.com/damku999/LaraLogViewer">Laravel Log Viewer</a>, <a href="https://github.com/damku999/excptionemail">Exception Email</a>, <a href="https://github.com/damku999/exception-notifier">Exception Notifier</a>, <a href="https://github.com/damku999/laravelodoo">Laravel Odoo</a>, <a href="https://github.com/damku999/support">Webmonks Support</a>, <a href="https://github.com/webmonks-technologies/laravel-2fa">Laravel 2FA</a>, <a href="https://github.com/damku999/laravel-api-modules">Laravel API Modules</a>, <a href="https://github.com/webmonks-technologies/laravel-document-numbers">Laravel Document Numbers</a>, <a href="https://github.com/webmonks-technologies/laravel-activitylog">Laravel Activity Log</a>, <a href="https://github.com/webmonks-technologies/laravel-encrypted-api-logs">Laravel Encrypted API Logs</a>.</p></section>
+<footer><p>Package PHP requirement: <code>^7.4|^8.0</code>. It does not depend on Laravel. The same tests pass on PHP 7.4 to 8.5.</p></footer>
 </main>
 <script>
 const pick = v => document.querySelectorAll('[data-v]').forEach(el => el.hidden = !el.dataset.v.split(' ').includes(v));
