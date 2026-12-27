@@ -1,5 +1,9 @@
 # India Toolkit
 
+[![Version](https://img.shields.io/packagist/v/webmonks/india-toolkit.svg?style=flat-square)](https://packagist.org/packages/webmonks/india-toolkit)
+[![Downloads](https://img.shields.io/packagist/dt/webmonks/india-toolkit.svg?style=flat-square)](https://packagist.org/packages/webmonks/india-toolkit)
+[![Stars](https://img.shields.io/github/stars/webmonks-technologies/india-toolkit?style=flat-square&label=stars)](https://github.com/webmonks-technologies/india-toolkit)
+
 Small, framework-free PHP helpers for Indian business apps. PHP 7.4 to 8.5, no dependencies, works with any Laravel version.
 
 ```bash
