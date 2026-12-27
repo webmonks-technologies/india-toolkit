@@ -69,7 +69,14 @@ footer{color:var(--soft);padding-block:3rem}
 </div>
 
 <section><h2>Setup</h2><ol><li><h3>Install</h3><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>composer require webmonks/india-toolkit</code></pre></div></li><li><h3>Import what you need</h3><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>use Webmonks\IndiaToolkit\{FinancialYear, Gst, Gstin, Rupees};</code></pre></div></li></ol></section>
-<section><h2>Usage</h2><details><summary>GSTIN</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>Gstin::isValid(&#039;27AAPFU0939F1ZV&#039;);    // true
+<section><h2>Usage</h2><details><summary>Validate a GSTIN in a form</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>&#039;gstin&#039; =&gt; [&#039;nullable&#039;, &#039;string&#039;, fn ($attribute, $value, $fail) =&gt; Gstin::isValid($value) ?: $fail(&#039;Enter a valid GSTIN.&#039;)],</code></pre></div></details><details><summary>Fill in the state and PAN from the GSTIN</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>$customer-&gt;gstin = Gstin::normalize($request-&gt;gstin);
+$customer-&gt;state = Gstin::stateName($customer-&gt;gstin);
+$customer-&gt;pan = Gstin::pan($customer-&gt;gstin);</code></pre></div></details><details><summary>Print the total on an invoice</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>₹ {{ \Webmonks\IndiaToolkit\Rupees::format($invoice-&gt;total) }}
+({{ \Webmonks\IndiaToolkit\Rupees::inWords($invoice-&gt;total) }})</code></pre></div></details><details><summary>Filter by financial year</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>$year = FinancialYear::parse(&#039;2025-26&#039;);
+
+Invoice::whereDate(&#039;date&#039;, &#039;&gt;=&#039;, $year-&gt;start()-&gt;format(&#039;Y-m-d&#039;))
+    -&gt;whereDate(&#039;date&#039;, &#039;&lt;=&#039;, $year-&gt;end()-&gt;format(&#039;Y-m-d&#039;))
+    -&gt;get();</code></pre></div></details><details><summary>GSTIN</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>Gstin::isValid(&#039;27AAPFU0939F1ZV&#039;);    // true
 Gstin::pan(&#039;27AAPFU0939F1ZV&#039;);        // &quot;AAPFU0939F&quot;
 Gstin::stateName(&#039;27AAPFU0939F1ZV&#039;);  // &quot;Maharashtra&quot;</code></pre></div></details><details><summary>GST split</summary><p>Pass the seller state code, then the buyer state code.</p><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>Gst::calculate(1000, 18, &#039;24&#039;, &#039;24&#039;); // cgst 90, sgst 90, igst 0, total 180
 Gst::calculate(1000, 18, &#039;24&#039;, &#039;27&#039;); // cgst 0, sgst 0, igst 180, total 180</code></pre></div></details><details><summary>Rupees</summary><div class=code><button type=button class=copy>Copy</button><pre tabindex=0><code>Rupees::inWords(&#039;120000.50&#039;); // &quot;One Lakh Twenty Thousand Rupees and Fifty Paise Only&quot;

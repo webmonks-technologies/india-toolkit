@@ -4,41 +4,128 @@
 [![Downloads](https://img.shields.io/packagist/dt/webmonks/india-toolkit.svg?style=flat-square)](https://packagist.org/packages/webmonks/india-toolkit)
 [![Stars](https://img.shields.io/github/stars/webmonks-technologies/india-toolkit?style=flat-square&label=stars)](https://github.com/webmonks-technologies/india-toolkit)
 
-Small, framework-free PHP helpers for Indian business apps. PHP 7.4 to 8.5, no dependencies, works with any Laravel version.
+Small, framework-free PHP helpers for Indian business apps: GSTIN validation, GST split, amount in words, rupee format and financial years. PHP 7.4 to 8.5, no dependencies, works with any Laravel version or without Laravel.
+
+**[Open the interactive guide](https://webmonks-technologies.github.io/india-toolkit/)** to copy ready-made examples.
+
+**On this page:** [Install](#install) · [GSTIN](#gstin) · [GST split](#gst-split) · [Rupees](#rupees) · [Financial year](#financial-year) · [Laravel recipes](#laravel-recipes) · [Good to know](#good-to-know)
+
+## Install
 
 ```bash
 composer require webmonks/india-toolkit
 ```
 
+There is nothing to configure. Every class is in the `Webmonks\IndiaToolkit` namespace:
+
 ```php
 use Webmonks\IndiaToolkit\{FinancialYear, Gst, Gstin, Rupees};
-
-Gstin::isValid('27AAPFU0939F1ZV');    // true (layout, state code and check character)
-Gstin::pan('27AAPFU0939F1ZV');        // "AAPFU0939F"
-Gstin::stateName('27AAPFU0939F1ZV');  // "Maharashtra"
-
-Gst::calculate(1000, 18, '24', '24'); // cgst 90, sgst 90, igst 0, total 180
-Gst::calculate(1000, 18, '24', '27'); // cgst 0, sgst 0, igst 180, total 180
-
-Rupees::inWords('120000.50');         // "One Lakh Twenty Thousand Rupees and Fifty Paise Only"
-Rupees::format('1234567.5');          // "12,34,567.50"
-
-FinancialYear::forDate($date)->label();       // "2025-26"
-FinancialYear::parse('2025-26')->start();     // 2025-04-01
 ```
 
-Laravel validation:
+## GSTIN
+
+`isValid()` checks the layout, the state code and the check character, so most typing mistakes are caught.
+
+| Call | Result |
+|---|---|
+| `Gstin::isValid('27AAPFU0939F1ZV')` | `true` |
+| `Gstin::isValid('27AAPFU0939F1ZW')` | `false` (wrong check character) |
+| `Gstin::isValid(null)` | `false` |
+| `Gstin::normalize(' 27aapfu0939f1zv ')` | `"27AAPFU0939F1ZV"` |
+| `Gstin::stateCode('27AAPFU0939F1ZV')` | `"27"` |
+| `Gstin::stateName('27AAPFU0939F1ZV')` | `"Maharashtra"` |
+| `Gstin::pan('27AAPFU0939F1ZV')` | `"AAPFU0939F"` |
+
+`stateCode()`, `stateName()` and `pan()` return `null` for an invalid GSTIN. `Gstin::STATES` holds every state code and name, ready for a dropdown.
+
+## GST split
+
+Pass the taxable value, the rate, the supplier's state code and the place of supply.
 
 ```php
-'gstin' => ['nullable', fn ($attribute, $value, $fail) => Gstin::isValid($value) ?: $fail('Enter a valid GSTIN.')],
+Gst::calculate(1000, 18, '24', '24'); // same state
+// ['cgst' => 90.0, 'sgst' => 90.0, 'igst' => 0.0, 'total' => 180.0]
+
+Gst::calculate(1000, 18, '24', '27'); // different states
+// ['cgst' => 0.0, 'sgst' => 0.0, 'igst' => 180.0, 'total' => 180.0]
 ```
 
-`Gstin` covers regular taxpayers. UIN, TDS and TCS registration numbers use other layouts and return `false`.
-A valid check character does not prove that the registration exists or is active.
+Each part is rounded to paise, and `total` is the sum of the rounded parts, so the lines on your invoice always add up.
 
-**[Open the interactive guide](https://webmonks-technologies.github.io/india-toolkit/)** to copy ready-made examples.
+## Rupees
 
-MIT licensed.
+| Call | Result |
+|---|---|
+| `Rupees::format('1234567.5')` | `"12,34,567.50"` |
+| `Rupees::format(-100000)` | `"-1,00,000.00"` |
+| `Rupees::inWords('120000.50')` | `"One Lakh Twenty Thousand Rupees and Fifty Paise Only"` |
+| `Rupees::inWords(12500000)` | `"One Crore Twenty Five Lakh Rupees Only"` |
+| `Rupees::inWords(1)` | `"One Rupee Only"` |
+| `Rupees::inWords('0.50')` | `"Fifty Paise Only"` |
+| `Rupees::inWords(0)` | `"Zero Rupees Only"` |
+
+Pass amounts as decimal strings, the way a database returns them, to keep large values exact. Anything that is not a plain number, such as `"1,000"`, throws an `InvalidArgumentException`.
+
+## Financial year
+
+1 April to 31 March.
+
+```php
+FinancialYear::forDate(new DateTime('2026-03-31'))->label(); // "2025-26"
+FinancialYear::forDate(new DateTime('2026-04-01'))->label(); // "2026-27"
+FinancialYear::forDate()->label();                           // today, in India
+
+$year = FinancialYear::parse('2025-26');
+$year->start();             // 2025-04-01
+$year->end();               // 2026-03-31, at midnight
+$year->next()->label();     // "2026-27"
+$year->previous()->label(); // "2024-25"
+```
+
+`parse()` throws an `InvalidArgumentException` for a label that is not a real year, such as `"2025-27"`.
+
+## Laravel recipes
+
+**Validate a GSTIN**
+
+```php
+'gstin' => ['nullable', 'string', fn ($attribute, $value, $fail) => Gstin::isValid($value) ?: $fail('Enter a valid GSTIN.')],
+```
+
+**Fill in the state and PAN from the GSTIN**
+
+```php
+$customer->gstin = Gstin::normalize($request->gstin);
+$customer->state = Gstin::stateName($customer->gstin);
+$customer->pan = Gstin::pan($customer->gstin);
+```
+
+**Print the total on an invoice**
+
+```blade
+₹ {{ \Webmonks\IndiaToolkit\Rupees::format($invoice->total) }}
+({{ \Webmonks\IndiaToolkit\Rupees::inWords($invoice->total) }})
+```
+
+**Filter by financial year**
+
+```php
+$year = FinancialYear::parse($request->year);
+
+Invoice::whereDate('date', '>=', $year->start()->format('Y-m-d'))
+    ->whereDate('date', '<=', $year->end()->format('Y-m-d'))
+    ->get();
+```
+
+## Good to know
+
+- `Gstin` covers regular taxpayers. UIN, TDS and TCS registration numbers use other layouts and return `false`.
+- A valid check character does not prove that the registration exists or is active.
+- `Gst::calculate()` chooses between CGST with SGST and IGST by comparing the two state codes. SEZ supplies, exports, cess and UTGST need your own rules.
+
+## License
+
+MIT. See [LICENSE.md](LICENSE.md).
 
 ## About WebMonks Technologies
 
